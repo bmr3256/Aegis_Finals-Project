@@ -15,7 +15,7 @@ def test_home(client):
     response = client.get("/")
 
     assert response.status_code == 200
-    assert response.json["status"] == "running"
+    assert b"html" in response.data.lower()
 
 
 def test_health(client):
