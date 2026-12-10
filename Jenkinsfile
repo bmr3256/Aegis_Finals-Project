@@ -2,46 +2,35 @@
 pipeline {
     agent any
 
-    triggers {
-        pollSCM('H/2 * * * *')
-    }
-
     stages {
         stage('Install Dependencies') {
             steps {
-                bat 'python -m pip install -r requirements.txt'
+                bat '"C:\\Users\\Lis\\AppData\\Local\\Programs\\Python\\Python314\\python.exe" -m pip install -r requirements.txt'
             }
         }
 
         stage('Run Unit Tests') {
             steps {
-                bat 'python -m pytest -v'
+                bat '"C:\\Users\\Lis\\AppData\\Local\\Programs\\Python\\Python314\\python.exe" -m pytest -v'
             }
         }
 
         stage('Validate Main Branch') {
             steps {
-                echo 'All tests passed. Main branch is validated.'
+                script {
+                    if (env.BRANCH_NAME == null && env.GIT_BRANCH != 'origin/main') {
+                        error('Not running on main branch')
+                    }
+                    echo 'Main branch validation completed.'
+                }
             }
         }
     }
 
     post {
         success {
-            withCredentials([
-                string(
-                    credentialsId: 'webex-token',
-                    variable: 'WEBEX_TOKEN'
-                ),
-                string(
-                    credentialsId: 'webex-room-id',
-                    variable: 'WEBEX_ROOM_ID'
-                )
-            ]) {
-                bat 'python notify_webex.py'
-            }
+            echo 'Build successful! All tests passed.'
         }
-
         failure {
             echo 'Build failed. Check the test results.'
         }
