@@ -2,8 +2,11 @@
 pipeline {
     agent any
 
-    stages {
+    triggers {
+        pollSCM('H/2 * * * *')
+    }
 
+    stages {
         stage('Install Dependencies') {
             steps {
                 bat 'python -m pip install -r requirements.txt'
@@ -16,42 +19,31 @@ pipeline {
             }
         }
 
-        stage('Deploy') {
-            when {
-                branch 'main'
-            }
-
+        stage('Validate Main Branch') {
             steps {
-                echo 'All tests passed!'
-                echo 'Feature successfully deployed to main branch.'
+                echo 'All tests passed. Main branch is validated.'
             }
         }
     }
 
     post {
         success {
-            script {
-                if (env.BRANCH_NAME == 'main') {
-                    withCredentials([
-                        string(
-                            credentialsId: 'webex-token',
-                            variable: 'WEBEX_TOKEN'
-                        ),
-                        string(
-                            credentialsId: 'webex-room-id',
-                            variable: 'WEBEX_ROOM_ID'
-                        )
-                    ]) {
-                        withEnv([
-                            "GIT_AUTHOR=${env.CHANGE_AUTHOR ?: env.GIT_COMMITTER_NAME ?: 'Unknown Developer'}",
-                            "GIT_COMMIT=${env.GIT_COMMIT ?: 'Unknown'}",
-                            "GIT_BRANCH=${env.BRANCH_NAME}"
-                        ]) {
-                            bat 'python notify_webex.py'
-                        }
-                    }
-                }
+            withCredentials([
+                string(
+                    credentialsId: 'webex-token',
+                    variable: 'WEBEX_TOKEN'
+                ),
+                string(
+                    credentialsId: 'webex-room-id',
+                    variable: 'WEBEX_ROOM_ID'
+                )
+            ]) {
+                bat 'python notify_webex.py'
             }
+        }
+
+        failure {
+            echo 'Build failed. Check the test results.'
         }
     }
 }
