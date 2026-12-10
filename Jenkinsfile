@@ -18,7 +18,7 @@ pipeline {
         stage('Validate Main Branch') {
             steps {
                 script {
-                    if (env.BRANCH_NAME == null && env.GIT_BRANCH != 'origin/main') {
+                    if (env.GIT_BRANCH != 'origin/main' && env.GIT_BRANCH != 'main') {
                         error('Not running on main branch')
                     }
                     echo 'Main branch validation completed.'
