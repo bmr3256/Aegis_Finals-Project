@@ -21,17 +21,17 @@ pipeline {
                     if (env.GIT_BRANCH != 'origin/main' && env.GIT_BRANCH != 'main') {
                         error('Not running on main branch')
                     }
+
                     echo 'Main branch validation completed.'
                 }
             }
         }
     }
 
-
     post {
         success {
             echo 'Build successful! All tests passed.'
-    
+
             withCredentials([
                 string(credentialsId: 'webex-token', variable: 'WEBEX_TOKEN'),
                 string(credentialsId: 'webex-room-id', variable: 'WEBEX_ROOM_ID')
@@ -45,10 +45,9 @@ pipeline {
                 }
             }
         }
-    
+
         failure {
             echo 'Build failed. Check the test results.'
         }
     }
-
 }
