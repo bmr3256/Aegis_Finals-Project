@@ -34,6 +34,12 @@ pipeline {
                 }
             }
         }
+
+        stage('Temporary Failure Test') {
+    steps {
+        error('Intentional failure test')
+    }
+}
     }
 
     post {
