@@ -1,14 +1,163 @@
-body { background: #f4f7fb; color: #172033; }
-.navbar { box-shadow: 0 2px 12px #17203318; }
-.eyebrow { color: #55718f; font-size: .72rem; letter-spacing: .13em; font-weight: 700; }
-.card { border: 1px solid #e4eaf2; border-radius: 14px; box-shadow: 0 5px 18px #1b35540b; }
-.card-header { background: #fff; border-bottom: 1px solid #edf1f6; padding: 1rem 1.15rem; }
-.status-card { border-left: 5px solid #198754; }
-.form-control, .form-select { border-color: #dbe3ed; }
-.btn-primary { background: #245b91; border-color: #245b91; }
-.activity-list { padding-left: 1.1rem; }
-.activity-list li { margin-bottom: .7rem; }
 
-.login-page { min-height: 100vh; background: #f4f6f9; }
-.login-card { max-width: 460px; border: 0; border-radius: 14px; }
-.login-card .form-control { min-height: 48px; }
+/* GENERAL */
+body {
+    background: #f4f7fb;
+    color: #172033;
+    font-family: Arial, sans-serif;
+}
+
+.navbar {
+    box-shadow: 0 2px 12px #17203318;
+}
+
+.eyebrow {
+    color: #55718f;
+    font-size: .72rem;
+    letter-spacing: .13em;
+    font-weight: 700;
+}
+
+/* CARDS */
+.card {
+    border: 1px solid #e4eaf2;
+    border-radius: 14px;
+    box-shadow: 0 5px 18px #1b35540b;
+    overflow: hidden;
+}
+
+.card-header {
+    background: #fff;
+    border-bottom: 1px solid #edf1f6;
+    padding: 1rem 1.15rem;
+    font-weight: 600;
+}
+
+.card-body {
+    padding: 1.25rem;
+}
+
+.status-card {
+    border-left: 5px solid #198754;
+}
+
+/* FORMS AND BUTTONS */
+.form-control,
+.form-select {
+    border-color: #dbe3ed;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #245b91;
+    box-shadow: 0 0 0 .2rem #245b9120;
+}
+
+.btn-primary {
+    background: #245b91;
+    border-color: #245b91;
+}
+
+.btn-primary:hover {
+    background: #194775;
+    border-color: #194775;
+}
+
+/* ACTIVITY */
+.activity-list {
+    padding-left: 1.1rem;
+}
+
+.activity-list li {
+    margin-bottom: .9rem;
+}
+
+.activity-list li:last-child {
+    margin-bottom: 0;
+}
+
+/* GITHUB CONTRIBUTIONS */
+.border.rounded {
+    border-color: #e4eaf2 !important;
+    background: #fbfcfe;
+}
+
+.border.rounded h3 {
+    color: #245b91;
+    font-weight: 700;
+}
+
+.table {
+    vertical-align: middle;
+}
+
+.table th {
+    color: #65758b;
+    font-size: .78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.table td {
+    font-size: .9rem;
+}
+
+.table-responsive {
+    border-radius: 8px;
+}
+
+/* JENKINS AND WEBEX */
+.badge {
+    font-weight: 600;
+    letter-spacing: .01em;
+}
+
+.list-group-item {
+    border-color: #edf1f6;
+}
+
+/* LINKS */
+a {
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* LOGIN */
+.login-page {
+    min-height: 100vh;
+    background: #f4f6f9;
+}
+
+.login-card {
+    max-width: 460px;
+    border: 0;
+    border-radius: 14px;
+}
+
+.login-card .form-control {
+    min-height: 48px;
+}
+
+/* FOOTER */
+footer {
+    border-top: 1px solid #e4eaf2;
+    margin-top: 2rem;
+}
+
+/* MOBILE */
+@media (max-width: 768px) {
+    .card-body {
+        padding: 1rem;
+    }
+
+    .table {
+        min-width: 600px;
+    }
+
+    header h1 {
+        font-size: 1.5rem;
+    }
+}
