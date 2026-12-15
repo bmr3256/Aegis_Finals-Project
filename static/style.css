@@ -1,0 +1,14 @@
+body { background: #f4f7fb; color: #172033; }
+.navbar { box-shadow: 0 2px 12px #17203318; }
+.eyebrow { color: #55718f; font-size: .72rem; letter-spacing: .13em; font-weight: 700; }
+.card { border: 1px solid #e4eaf2; border-radius: 14px; box-shadow: 0 5px 18px #1b35540b; }
+.card-header { background: #fff; border-bottom: 1px solid #edf1f6; padding: 1rem 1.15rem; }
+.status-card { border-left: 5px solid #198754; }
+.form-control, .form-select { border-color: #dbe3ed; }
+.btn-primary { background: #245b91; border-color: #245b91; }
+.activity-list { padding-left: 1.1rem; }
+.activity-list li { margin-bottom: .7rem; }
+
+.login-page { min-height: 100vh; background: #f4f6f9; }
+.login-card { max-width: 460px; border: 0; border-radius: 14px; }
+.login-card .form-control { min-height: 48px; }
