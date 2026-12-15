@@ -1,41 +1,397 @@
+
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Aegis | Social Coding Collaboration</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-<nav class="navbar navbar-dark bg-dark"><div class="container"><a class="navbar-brand fw-bold" href="/">AEGIS <span class="text-info">/</span> Team Workspace</a><div class="d-flex align-items-center gap-3"><span class="text-light small">{{ session_user.name }} · {{ session_user.role }}</span><form method="post" action="/logout" class="m-0"><button class="btn btn-outline-light btn-sm">Log out</button></form></div></div></nav>
-<main class="container py-4">
-  <header class="mb-4"><p class="eyebrow mb-1">GROUP AEGIS</p><h1 class="h2 fw-bold">Project Collaboration Dashboard</h1><p class="text-secondary mb-0">Manage developers, track features, and monitor the application status.</p></header>
-  {% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}
-    <div class="alert alert-{{ 'success' if category == 'success' else 'danger' }} alert-dismissible fade show">{{ message }}<button class="btn-close" data-bs-dismiss="alert"></button></div>
-  {% endfor %}{% endwith %}
-  <section class="card status-card mb-4"><div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
-    <div><p class="eyebrow mb-1">CURRENT SYSTEM STATUS</p><h2 class="h4 mb-1">{{ state.status }}</h2><p class="mb-0 text-secondary">{{ state.message }}</p></div>
-    <form method="post" action="/system-status" class="row g-2 align-items-end">
-      <div class="col-auto"><label class="form-label small">Status</label><select name="status" class="form-select form-select-sm"><option>Operational</option><option>Maintenance</option><option>Degraded</option><option>Outage</option></select></div>
-      <div class="col-auto"><label class="form-label small">Message</label><input name="message" class="form-control form-control-sm" placeholder="Status message" required></div>
-      <div class="col-auto"><button class="btn btn-primary btn-sm">Update</button></div>
-    </form>
-  </div></section>
-  <div class="row g-4">
-    <div class="col-lg-5"><section class="card h-100"><div class="card-header d-flex justify-content-between"><strong>Developers</strong><span class="badge text-bg-secondary">{{ developers|length }}</span></div><div class="card-body">
-      <form method="post" action="/developers" class="row g-2 mb-3">
-        <div class="col-md-6"><input class="form-control" name="name" placeholder="Full name" required></div><div class="col-md-6"><input class="form-control" name="role" placeholder="Role" required></div>
-        <div class="col-8"><input class="form-control" type="email" name="email" placeholder="Email address" required></div><div class="col-4 d-grid"><button class="btn btn-primary">Add</button></div>
+
+<nav class="navbar navbar-dark bg-dark">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="/">AEGIS <span class="text-info">/</span> Team Workspace</a>
+    <div class="d-flex align-items-center gap-3">
+      <span class="text-light small">{{ session_user.name }} · {{ session_user.role }}</span>
+      <form method="post" action="/logout" class="m-0">
+        <button class="btn btn-outline-light btn-sm">Log out</button>
       </form>
-      {% if developers %}<ul class="list-group list-group-flush">{% for d in developers %}<li class="list-group-item px-0 d-flex justify-content-between align-items-center"><div><strong>{{ d.name }}</strong><div class="small text-secondary">{{ d.role }} · {{ d.email }}</div></div><form method="post" action="/developers/{{ d.id }}/delete" onsubmit="return confirm('Remove this developer?')"><button class="btn btn-outline-danger btn-sm">Remove</button></form></li>{% endfor %}</ul>{% else %}<p class="text-secondary small">No developers yet. Add a team member above.</p>{% endif %}
-    </div></section></div>
-    <div class="col-lg-7"><section class="card h-100"><div class="card-header d-flex justify-content-between"><strong>Feature Backlog</strong><span class="badge text-bg-secondary">{{ features|length }}</span></div><div class="card-body">
-      <form method="post" action="/features" class="row g-2 mb-3"><div class="col-md-4"><input class="form-control" name="title" placeholder="Feature title" required></div><div class="col-md-4"><input class="form-control" name="description" placeholder="Short description"></div><div class="col-md-2"><select class="form-select" name="priority"><option>Low</option><option selected>Medium</option><option>High</option></select></div><div class="col-md-2 d-grid"><button class="btn btn-primary">Add</button></div></form>
-      {% if features %}<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Feature</th><th>Priority</th><th>Status</th><th></th></tr></thead><tbody>{% for f in features %}<tr><td><strong>{{ f.title }}</strong><div class="small text-secondary">{{ f.description }}</div></td><td>{{ f.priority }}</td><td><form method="post" action="/features/{{ f.id }}/update"><select name="status" class="form-select form-select-sm" onchange="this.form.submit()">{% for s in ['Backlog','In Progress','Completed'] %}<option {% if f.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></form></td><td><form method="post" action="/features/{{ f.id }}/delete" onsubmit="return confirm('Delete this feature?')"><button class="btn btn-outline-danger btn-sm">×</button></form></td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="text-secondary small">No features recorded. Add the first feature above.</p>{% endif %}
-    </div></section></div>
+    </div>
   </div>
-  <section class="card mt-4"><div class="card-header"><strong>Recent Activity</strong></div><div class="card-body">{% if logs %}<ul class="activity-list mb-0">{% for item in logs %}<li><strong>{{ item.action }}</strong> — {{ item.details }}<span class="small text-secondary d-block">{{ item.created_at }}</span></li>{% endfor %}</ul>{% else %}<p class="text-secondary small mb-0">Activity will appear here as changes are made.</p>{% endif %}</div></section>
-  <footer class="text-center text-secondary small py-4">Aegis Social Coding Collaboration App · Group Aegis</footer>
+</nav>
+
+<main class="container py-4">
+
+  <header class="mb-4">
+    <p class="eyebrow mb-1">GROUP AEGIS</p>
+    <h1 class="h2 fw-bold">Project Collaboration Dashboard</h1>
+    <p class="text-secondary mb-0">Manage developers, track contributions, monitor builds, and collaborate.</p>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ 'success' if category == 'success' else 'danger' }} alert-dismissible fade show">
+        {{ message }}
+        <button class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  {% endwith %}
+
+  <!-- SYSTEM STATUS -->
+  <section class="card status-card mb-4">
+    <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <p class="eyebrow mb-1">CURRENT SYSTEM STATUS</p>
+        <h2 class="h4 mb-1">{{ state.status }}</h2>
+        <p class="mb-0 text-secondary">{{ state.message }}</p>
+      </div>
+
+      <form method="post" action="/system-status" class="row g-2 align-items-end">
+        <div class="col-auto">
+          <label class="form-label small">Status</label>
+          <select name="status" class="form-select form-select-sm">
+            <option>Operational</option>
+            <option>Maintenance</option>
+            <option>Degraded</option>
+            <option>Outage</option>
+          </select>
+        </div>
+        <div class="col-auto">
+          <label class="form-label small">Message</label>
+          <input name="message" class="form-control form-control-sm" placeholder="Status message" required>
+        </div>
+        <div class="col-auto">
+          <button class="btn btn-primary btn-sm">Update</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- GITHUB CONTRIBUTIONS -->
+  <section class="card mb-4">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <strong>GitHub Contributions</strong>
+      <form method="post" action="/integrations/github/refresh">
+        <button class="btn btn-primary btn-sm">Refresh GitHub</button>
+      </form>
+    </div>
+
+    <div class="card-body">
+      <div class="row g-3 mb-4">
+        {% for developer in github_stats %}
+          <div class="col-md-6 col-lg-3">
+            <div class="border rounded p-3 h-100">
+              <p class="small text-secondary mb-1">{{ developer.account }}</p>
+              <h3 class="h4 mb-1">{{ developer.count }}</h3>
+              <p class="small text-secondary mb-0">
+                GitHub: {{ developer.username }}
+              </p>
+              <span class="small">Commits</span>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <h3 class="h6 fw-bold">Recent Commits</h3>
+
+      {% if github_commits %}
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead>
+              <tr>
+                <th>Developer</th>
+                <th>Commit Message</th>
+                <th>Date</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for commit in github_commits %}
+                <tr>
+                  <td>
+                    <strong>{{ commit.author_name }}</strong>
+                    <div class="small text-secondary">
+                      {{ commit.author_login or 'Unlinked GitHub account' }}
+                    </div>
+                  </td>
+                  <td>{{ commit.message.splitlines()[0] }}</td>
+                  <td class="small text-secondary">{{ commit.committed_at }}</td>
+                  <td>
+                    {% if commit.commit_url %}
+                      <a href="{{ commit.commit_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm">View</a>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-secondary small mb-0">No GitHub commits retrieved yet. Click Refresh GitHub to retrieve commits.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- JENKINS BUILDS -->
+  <section class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <strong>Jenkins Build History</strong>
+      <span class="badge text-bg-secondary">{{ jenkins_builds|length }} records</span>
+    </div>
+
+    <div class="card-body">
+      {% if jenkins_builds %}
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead>
+              <tr>
+                <th>Build</th>
+                <th>Result</th>
+                <th>Branch</th>
+                <th>Developer</th>
+                <th>Date</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for build in jenkins_builds %}
+                <tr>
+                  <td>#{{ build.build_number }}</td>
+                  <td>
+                    {% if build.result == 'SUCCESS' %}
+                      <span class="badge text-bg-success">{{ build.result }}</span>
+                    {% elif build.result == 'FAILURE' %}
+                      <span class="badge text-bg-danger">{{ build.result }}</span>
+                    {% else %}
+                      <span class="badge text-bg-warning">{{ build.result }}</span>
+                    {% endif %}
+                  </td>
+                  <td>{{ build.branch }}</td>
+                  <td>{{ build.author }}</td>
+                  <td class="small text-secondary">{{ build.created_at }}</td>
+                  <td>
+                    {% if build.build_url %}
+                      <a href="{{ build.build_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm">View</a>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-secondary small mb-0">No Jenkins builds recorded yet. Build activity will appear here when Jenkins sends a webhook.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- WEBEX NOTIFICATIONS -->
+  <section class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <strong>Webex Notifications</strong>
+      <span class="badge text-bg-secondary">{{ webex_notifications|length }} records</span>
+    </div>
+
+    <div class="card-body">
+      {% if webex_notifications %}
+        <ul class="list-group list-group-flush">
+          {% for notification in webex_notifications %}
+            <li class="list-group-item px-0">
+              <strong>Deployment Notification</strong>
+              {% if notification.build_number %}
+                <span class="badge text-bg-primary">Build #{{ notification.build_number }}</span>
+              {% endif %}
+              <p class="mb-1 mt-2">{{ notification.message }}</p>
+              <span class="small text-secondary">{{ notification.created_at }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-secondary small mb-0">No Webex notifications recorded yet. Notifications will appear here when Jenkins sends them through the webhook.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- COMBINED ACTIVITY FEED -->
+  <section class="card mb-4">
+    <div class="card-header">
+      <strong>Combined Integration Activity</strong>
+    </div>
+
+    <div class="card-body">
+      {% if integration_feed %}
+        <ul class="activity-list mb-0">
+          {% for item in integration_feed %}
+            <li>
+              <span class="badge text-bg-secondary">{{ item.source }}</span>
+              <strong>{{ item.title }}</strong>
+              <p class="mb-1">{{ item.details }}</p>
+              <span class="small text-secondary">{{ item.created_at }}</span>
+              {% if item.url %}
+                <div>
+                  <a href="{{ item.url }}" target="_blank" rel="noopener noreferrer" class="small">View details</a>
+                </div>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-secondary small mb-0">GitHub, Jenkins, and Webex activity will be combined here.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- DEVELOPERS AND FEATURE BACKLOG -->
+  <div class="row g-4">
+
+    <div class="col-lg-5">
+      <section class="card h-100">
+        <div class="card-header d-flex justify-content-between">
+          <strong>Developers</strong>
+          <span class="badge text-bg-secondary">{{ developers|length }}</span>
+        </div>
+
+        <div class="card-body">
+          <form method="post" action="/developers" class="row g-2 mb-3">
+            <div class="col-md-6">
+              <input class="form-control" name="name" placeholder="Full name" required>
+            </div>
+            <div class="col-md-6">
+              <input class="form-control" name="role" placeholder="Role" required>
+            </div>
+            <div class="col-8">
+              <input class="form-control" type="email" name="email" placeholder="Email address" required>
+            </div>
+            <div class="col-4 d-grid">
+              <button class="btn btn-primary">Add</button>
+            </div>
+          </form>
+
+          {% if developers %}
+            <ul class="list-group list-group-flush">
+              {% for d in developers %}
+                <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                  <div>
+                    <strong>{{ d.name }}</strong>
+                    <div class="small text-secondary">{{ d.role }} · {{ d.email }}</div>
+                  </div>
+                  <form method="post" action="/developers/{{ d.id }}/delete" onsubmit="return confirm('Remove this developer?')">
+                    <button class="btn btn-outline-danger btn-sm">Remove</button>
+                  </form>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="text-secondary small">No developers yet. Add a team member above.</p>
+          {% endif %}
+        </div>
+      </section>
+    </div>
+
+    <div class="col-lg-7">
+      <section class="card h-100">
+        <div class="card-header d-flex justify-content-between">
+          <strong>Feature Backlog</strong>
+          <span class="badge text-bg-secondary">{{ features|length }}</span>
+        </div>
+
+        <div class="card-body">
+          <form method="post" action="/features" class="row g-2 mb-3">
+            <div class="col-md-4">
+              <input class="form-control" name="title" placeholder="Feature title" required>
+            </div>
+            <div class="col-md-4">
+              <input class="form-control" name="description" placeholder="Short description">
+            </div>
+            <div class="col-md-2">
+              <select class="form-select" name="priority">
+                <option>Low</option>
+                <option selected>Medium</option>
+                <option>High</option>
+              </select>
+            </div>
+            <div class="col-md-2 d-grid">
+              <button class="btn btn-primary">Add</button>
+            </div>
+          </form>
+
+          {% if features %}
+            <div class="table-responsive">
+              <table class="table align-middle">
+                <thead>
+                  <tr>
+                    <th>Feature</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for f in features %}
+                    <tr>
+                      <td>
+                        <strong>{{ f.title }}</strong>
+                        <div class="small text-secondary">{{ f.description }}</div>
+                      </td>
+                      <td>{{ f.priority }}</td>
+                      <td>
+                        <form method="post" action="/features/{{ f.id }}/update">
+                          <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                            {% for s in ['Backlog','In Progress','Completed'] %}
+                              <option {% if f.status == s %}selected{% endif %}>{{ s }}</option>
+                            {% endfor %}
+                          </select>
+                        </form>
+                      </td>
+                      <td>
+                        <form method="post" action="/features/{{ f.id }}/delete" onsubmit="return confirm('Delete this feature?')">
+                          <button class="btn btn-outline-danger btn-sm">×</button>
+                        </form>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p class="text-secondary small">No features recorded. Add the first feature above.</p>
+          {% endif %}
+        </div>
+      </section>
+    </div>
+
+  </div>
+
+  <!-- EXISTING RECENT ACTIVITY -->
+  <section class="card mt-4">
+    <div class="card-header">
+      <strong>Recent Activity</strong>
+    </div>
+
+    <div class="card-body">
+      {% if logs %}
+        <ul class="activity-list mb-0">
+          {% for item in logs %}
+            <li>
+              <strong>{{ item.action }}</strong> — {{ item.details }}
+              <span class="small text-secondary d-block">{{ item.created_at }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-secondary small mb-0">Activity will appear here as changes are made.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <footer class="text-center text-secondary small py-4">
+    Aegis Social Coding Collaboration App · Group Aegis
+  </footer>
+
 </main>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-</body></html>
+</body>
+</html>
