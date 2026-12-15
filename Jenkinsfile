@@ -9,9 +9,17 @@ pipeline {
             }
         }
 
-        stage('Run Unit Tests') {
+        stage('Run Social Coding App Tests') {
             steps {
                 bat '"C:\\Users\\Lis\\AppData\\Local\\Programs\\Python\\Python314\\python.exe" -m pytest -v'
+            }
+        }
+
+        stage('Run REST API Tests') {
+            steps {
+                dir('REST-API') {
+                    bat '"C:\\Users\\Lis\\AppData\\Local\\Programs\\Python\\Python314\\python.exe" -m pytest -v'
+                }
             }
         }
 
