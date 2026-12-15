@@ -1,3 +1,4 @@
+```html
 <!doctype html>
 <html lang="en">
   <head>
@@ -239,44 +240,6 @@
         </div>
       </section>
 
-      <!-- WEBEX NOTIFICATIONS -->
-      <section class="card mb-4">
-        <div
-          class="card-header d-flex justify-content-between align-items-center"
-        >
-          <strong>Webex Notifications</strong>
-          <span class="badge text-bg-secondary"
-            >{{ webex_notifications|length }} records</span
-          >
-        </div>
-
-        <div class="card-body">
-          {% if webex_notifications %}
-          <ul class="list-group list-group-flush">
-            {% for notification in webex_notifications %}
-            <li class="list-group-item px-0">
-              <strong>Deployment Notification</strong>
-              {% if notification.build_number %}
-              <span class="badge text-bg-primary"
-                >Build #{{ notification.build_number }}</span
-              >
-              {% endif %}
-              <p class="mb-1 mt-2">{{ notification.message }}</p>
-              <span class="small text-secondary"
-                >{{ notification.created_at }}</span
-              >
-            </li>
-            {% endfor %}
-          </ul>
-          {% else %}
-          <p class="text-secondary small mb-0">
-            No Webex notifications recorded yet. Notifications will appear here
-            when Jenkins sends them through the webhook.
-          </p>
-          {% endif %}
-        </div>
-      </section>
-
       <!-- COMBINED ACTIVITY FEED -->
       <section class="card mb-4">
         <div class="card-header">
@@ -308,7 +271,7 @@
           </ul>
           {% else %}
           <p class="text-secondary small mb-0">
-            GitHub, Jenkins, and Webex activity will be combined here.
+            GitHub and Jenkins activity will be combined here.
           </p>
           {% endif %}
         </div>
