@@ -57,5 +57,30 @@ pipeline {
         failure {
             echo 'Build failed. Check the test results.'
         }
+
+        always {
+            echo 'Sending build result to Aegis...'
+
+            withCredentials([
+                string(credentialsId: 'aegis-webhook-secret', variable: 'JENKINS_WEBHOOK_SECRET')
+            ]) {
+                withEnv([
+                    "BUILD_RESULT=${currentBuild.currentResult}"
+                ]) {
+                    script {
+                        def webhookStatus = bat(
+                            returnStatus: true,
+                            script: '"C:\\Users\\Lis\\AppData\\Local\\Programs\\Python\\Python314\\python.exe" notify_aegis.py'
+                        )
+
+                        if (webhookStatus != 0) {
+                            echo 'WARNING: Could not send build result to Aegis.'
+                        } else {
+                            echo 'Build result sent to Aegis successfully.'
+                        }
+                    }
+                }
+            }
+        }
     }
 }
